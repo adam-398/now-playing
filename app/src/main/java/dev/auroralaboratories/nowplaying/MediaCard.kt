@@ -10,16 +10,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PauseCircleOutline
+import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -81,13 +80,13 @@ fun MediaCard(
         )
     ) {
         if (expanded) {
-            Column (
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
-            ){
+            ) {
                 Text(
                     text = source,
                     style = MaterialTheme.typography.labelLarge,
@@ -141,13 +140,17 @@ fun MediaCard(
                         }
                     }
                     if (onPlayPause != null) {
-                        IconButton(onClick = onPlayPause) {
+                        IconButton(
+                            onClick = onPlayPause,
+                            modifier = Modifier.size(56.dp)
+                        ) {
                             Icon(
-                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                contentDescription = if (isPlaying) "Pause" else "Play"
+                                imageVector = if (isPlaying) Icons.Default.PauseCircleOutline else Icons.Default.PlayCircleOutline,
+                                contentDescription = if (isPlaying) "Pause" else "Play",
+                                modifier = Modifier.size(40.dp)
                             )
                         }
-                        }
+                    }
                     if (onFastForward != null) {
                         IconButton(onClick = onFastForward) {
                             Icon(
@@ -186,7 +189,7 @@ fun MediaCard(
 @Preview(showBackground = true)
 @Composable
 fun MediaCardPreview() {
-    NowPlayingTheme{
+    NowPlayingTheme {
         MediaCard(
             source = "Spotify",
             title = "Song Title",
