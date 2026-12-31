@@ -7,6 +7,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.util.Log
+import dev.auroralaboratories.nowplaying.data.fromAudible
 
 /**
  * MediaListenerService is a NotificationListenerService that extends NotificationListenerService.
@@ -52,6 +53,13 @@ class MediaListenerService : NotificationListenerService() {
         if (newAudibleController == null) {
             Log.d("Audible", "No Audible session found")
             return
+        }
+
+        val newAudibleMetadata = newAudibleController.metadata
+        val state = newAudibleController.playbackState
+        if (newAudibleMetadata != null && state != null) {
+            val nowPlayingData = fromAudible(newAudibleMetadata, state)
+            Log.d("Audible", "nowPlayingData = $nowPlayingData")
         }
 
         logMetadata(newAudibleController.metadata)
