@@ -54,6 +54,7 @@ import dev.auroralaboratories.nowplaying.ui.theme.NowPlayingTheme
  * @param onRewind The action to perform when the rewind button is clicked.
  * @param onFastForward The action to perform when the fast forward button is clicked.
  * @param modifier The modifier to apply to the composable.
+ * @param supportingText The supporting text of the card.
  */
 @Composable
 fun MediaCard(
@@ -64,6 +65,7 @@ fun MediaCard(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
     subTitle: String? = null,
+    supportingText: String? = null,
     artworkBitMap: Bitmap? = null,
     progress: Float? = null,
     onPlayPause: (() -> Unit)? = null,
@@ -125,6 +127,14 @@ fun MediaCard(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                if (supportingText != null) {
+                    Text(
+                        text = supportingText,
+                        maxLines = 1,
+                        modifier = Modifier.basicMarquee(),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+            }
                 if (progress != null) {
                     LinearProgressIndicator(
                         progress = { progress },
@@ -197,7 +207,7 @@ fun MediaCard(
                             contentDescription = "Artwork",
                             modifier = Modifier
                                 .size(56.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(8.dp)))
                     } else {
                         Box(
                             modifier = Modifier
@@ -260,10 +270,11 @@ fun MediaCardPreview() {
             source = "Spotify",
             title = "Song Title",
             subTitle = "Artist Name",
+            supportingText = "Album Name",
             artworkBitMap = null,
             isPlaying = true,
             progress = 0.5f,
-            expanded = false,
+            expanded = true,
             onClick = {},
             onPlayPause = {},
             onSkipPrevious = {},
