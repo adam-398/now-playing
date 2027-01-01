@@ -7,6 +7,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.util.Log
+import dev.auroralaboratories.nowplaying.data.NowPlayingRepository
 import dev.auroralaboratories.nowplaying.data.fromAudible
 import dev.auroralaboratories.nowplaying.data.fromSpotify
 
@@ -21,6 +22,10 @@ class MediaListenerService : NotificationListenerService() {
         val listenerComponent = ComponentName(this, MediaListenerService::class.java)
 
         val sessions = manager.getActiveSessions(listenerComponent)
+        manager.addOnActiveSessionsChangedListener({ controller ->
+            watchAudible(controller ?: emptyList())
+            watchSpotify(controller ?: emptyList())
+        }, listenerComponent)
         for (controller in sessions) {
             Log.d("MediaListenerService", "Active session: ${controller.packageName}")
         }
@@ -41,6 +46,7 @@ class MediaListenerService : NotificationListenerService() {
             Log.d("Audible", "metadata = $metadata")
         }
     }
+
     private val audibleCallback = AudibleCallback()
 
 
@@ -52,6 +58,7 @@ class MediaListenerService : NotificationListenerService() {
             Log.d("Spotify", "metadata = $metadata")
         }
     }
+
     private val spotifyCallback = SpotifyCallback()
 
 
@@ -78,7 +85,7 @@ class MediaListenerService : NotificationListenerService() {
         val state = newAudibleController.playbackState
         if (newAudibleMetadata != null && state != null) {
             val nowPlayingData = fromAudible(newAudibleMetadata, state)
-            Log.d("Audible", "nowPlayingData = $nowPlayingData")
+            NowPlayingRepository.updateNowPlayingData(nowPlayingData)
         }
 
         logMetadata(newAudibleController.metadata)
@@ -109,7 +116,7 @@ class MediaListenerService : NotificationListenerService() {
         val state = newSpotifyController.playbackState
         if (newSpotifyMetadata != null && state != null) {
             val nowPlayingData = fromSpotify(newSpotifyMetadata, state)
-            Log.d("Spotify", "nowPlayingData = $nowPlayingData")
+            NowPlayingRepository.updateNowPlayingData(nowPlayingData)
         }
         logMetadata(newSpotifyController.metadata)
         Log.d("Spotify", "state = ${newSpotifyController?.playbackState}")
