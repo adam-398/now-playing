@@ -46,16 +46,16 @@ class MediaListenerService : NotificationListenerService() {
             Log.d("Audible", "metadata = $metadata")
             val state = audible?.playbackState
             if (metadata != null && state != null) {
-                val nowPlayingData = fromAudible(metadata, state)
-                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+                val audibleData = fromAudible(metadata, state)
+                NowPlayingRepository.updateAudible(audibleData)
             }
         }
         override fun onPlaybackStateChanged(state: PlaybackState?) {
             val metadata = audible?.metadata
             Log.d("Audible", "state = $state")
             if (metadata != null && state != null) {
-                val nowPlayingData = fromAudible(metadata, state)
-                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+                val audibleData = fromAudible(metadata, state)
+                NowPlayingRepository.updateAudible(audibleData)
             }
         }
     }
@@ -71,11 +71,21 @@ class MediaListenerService : NotificationListenerService() {
             Log.d("Spotify", "metadata = $metadata")
             val state = spotify?.playbackState
             if (metadata != null && state != null) {
-                val nowPlayingData = fromSpotify(metadata, state)
-                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+                val spotifyData = fromSpotify(metadata, state)
+                NowPlayingRepository.updateSpotify(spotifyData)
+            }
+        }
+
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            val metadata = spotify?.metadata
+            Log.d("Spotify", "state = $state")
+            if (metadata != null && state != null) {
+                val spotifyData = fromSpotify(metadata, state)
+                NowPlayingRepository.updateSpotify(spotifyData)
             }
         }
     }
+
 
     private val spotifyCallback = SpotifyCallback()
 
@@ -102,8 +112,8 @@ class MediaListenerService : NotificationListenerService() {
         val newAudibleMetadata = newAudibleController.metadata
         val state = newAudibleController.playbackState
         if (newAudibleMetadata != null && state != null) {
-            val nowPlayingData = fromAudible(newAudibleMetadata, state)
-            NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+            val audibleData = fromAudible(newAudibleMetadata, state)
+            NowPlayingRepository.updateAudible(audibleData)
         }
 
         logMetadata(newAudibleController.metadata)
@@ -133,8 +143,8 @@ class MediaListenerService : NotificationListenerService() {
         val newSpotifyMetadata = newSpotifyController.metadata
         val state = newSpotifyController.playbackState
         if (newSpotifyMetadata != null && state != null) {
-            val nowPlayingData = fromSpotify(newSpotifyMetadata, state)
-            NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+            val spotifyData = fromSpotify(newSpotifyMetadata, state)
+            NowPlayingRepository.updateSpotify(spotifyData)
         }
         logMetadata(newSpotifyController.metadata)
         Log.d("Spotify", "state = ${newSpotifyController?.playbackState}")

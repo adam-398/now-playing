@@ -14,7 +14,7 @@ object NowPlayingRepository {
      * updateNowPlayingData is a function that updates the state of the now playing screen.
      * @param data The new state of the now playing screen.
      */
-    fun updateNowPlayingData(data: NowPlayingData) {
+    fun updateSpotify(data: NowPlayingData) {
         _nowPlayingSpotifyData.value = data
     }
 

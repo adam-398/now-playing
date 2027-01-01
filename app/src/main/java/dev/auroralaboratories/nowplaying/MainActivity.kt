@@ -11,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.auroralaboratories.nowplaying.data.NowPlayingRepository
+import dev.auroralaboratories.nowplaying.data.NowPlayingViewModel
 import dev.auroralaboratories.nowplaying.ui.theme.NowPlayingTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,13 +24,16 @@ class MainActivity : ComponentActivity() {
             NowPlayingTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 
-                    val nowPlaying by NowPlayingRepository.nowPlayingData.collectAsState()
+                    val viewModel: NowPlayingViewModel = viewModel()
+
+                    val spotifyData by viewModel.spotifyData.collectAsState()
+                    val audibleData by viewModel.audibleData.collectAsState()
 
                     Text(
-                        modifier = Modifier
-                            .padding(innerPadding)
-                            .fillMaxSize(),
-                        text = nowPlaying?.title?:"Nothing playing")
+                        text = spotifyData?.title?: "No data",
+                        modifier = Modifier.padding(innerPadding)
+                    )
+
                 }
             }
         }
