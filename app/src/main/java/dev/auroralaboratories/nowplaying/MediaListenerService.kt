@@ -8,6 +8,7 @@ import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.util.Log
 import dev.auroralaboratories.nowplaying.data.fromAudible
+import dev.auroralaboratories.nowplaying.data.fromSpotify
 
 /**
  * MediaListenerService is a NotificationListenerService that extends NotificationListenerService.
@@ -24,17 +25,35 @@ class MediaListenerService : NotificationListenerService() {
             Log.d("MediaListenerService", "Active session: ${controller.packageName}")
         }
         watchAudible(sessions)
+        watchSpotify(sessions)
     }
 
     private var audible: MediaController? = null
 
-    private val audibleCallback = object : MediaController.Callback() {
-        override fun onMetadataChanged(metadata: MediaMetadata?) = logMetadata(metadata)
+    private var spotify: MediaController? = null
 
-        override fun onPlaybackStateChanged(state: PlaybackState?) {
-            Log.d("Audible", "state = $state")
+
+    /**
+     * AudibleCallback is a class that extends MediaController.Callback.
+     */
+    private class AudibleCallback : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            Log.d("Audible", "metadata = $metadata")
         }
     }
+    private val audibleCallback = AudibleCallback()
+
+
+    /**
+     * SpotifyCallback is a class that extends MediaController.Callback.
+     */
+    private class SpotifyCallback : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            Log.d("Spotify", "metadata = $metadata")
+        }
+    }
+    private val spotifyCallback = SpotifyCallback()
+
 
     /**
      * watchAudible is a function that takes a list of MediaController objects and finds the one called audible
@@ -65,6 +84,38 @@ class MediaListenerService : NotificationListenerService() {
         logMetadata(newAudibleController.metadata)
         Log.d("Audible", "state = ${newAudibleController?.playbackState}")
         newAudibleController.registerCallback(audibleCallback)
+    }
+
+    /**
+     * watchSpotify is a function that takes a list of MediaController objects and finds the one called spotify
+     * @param sessions The list of MediaController objects to search
+     */
+    private fun watchSpotify(sessions: List<MediaController>) {
+
+        val oldSpotifyController = spotify
+        if (oldSpotifyController != null) {
+            oldSpotifyController.unregisterCallback(spotifyCallback)
+        }
+
+        val newSpotifyController = sessions.find { it.packageName == "com.spotify.music" }
+        spotify = newSpotifyController
+
+        if (newSpotifyController == null) {
+            Log.d("Spotify", "No Spotify session found")
+            return
+        }
+
+        val newSpotifyMetadata = newSpotifyController.metadata
+        val state = newSpotifyController.playbackState
+        if (newSpotifyMetadata != null && state != null) {
+            val nowPlayingData = fromSpotify(newSpotifyMetadata, state)
+            Log.d("Spotify", "nowPlayingData = $nowPlayingData")
+        }
+        logMetadata(newSpotifyController.metadata)
+        Log.d("Spotify", "state = ${newSpotifyController?.playbackState}")
+        newSpotifyController.registerCallback(spotifyCallback)
+
+
     }
 
     /**
