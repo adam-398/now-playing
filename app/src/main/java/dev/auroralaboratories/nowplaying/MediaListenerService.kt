@@ -39,11 +39,24 @@ class MediaListenerService : NotificationListenerService() {
 
 
     /**
-     * AudibleCallback is a class that extends MediaController.Callback.
+     * AudibleCallback is a class that extends MediaController.Callback android calls this whenever the data changes
      */
-    private class AudibleCallback : MediaController.Callback() {
+    private inner class AudibleCallback : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
             Log.d("Audible", "metadata = $metadata")
+            val state = audible?.playbackState
+            if (metadata != null && state != null) {
+                val nowPlayingData = fromAudible(metadata, state)
+                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+            }
+        }
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            val metadata = audible?.metadata
+            Log.d("Audible", "state = $state")
+            if (metadata != null && state != null) {
+                val nowPlayingData = fromAudible(metadata, state)
+                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+            }
         }
     }
 
@@ -53,9 +66,14 @@ class MediaListenerService : NotificationListenerService() {
     /**
      * SpotifyCallback is a class that extends MediaController.Callback.
      */
-    private class SpotifyCallback : MediaController.Callback() {
+    private inner class SpotifyCallback : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
             Log.d("Spotify", "metadata = $metadata")
+            val state = spotify?.playbackState
+            if (metadata != null && state != null) {
+                val nowPlayingData = fromSpotify(metadata, state)
+                NowPlayingRepository.updateNowPlayingData(nowPlayingData)
+            }
         }
     }
 
