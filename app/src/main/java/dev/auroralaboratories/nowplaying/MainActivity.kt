@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .padding(innerPadding)
                             .fillMaxSize(),
-                        text = nowPlaying.toString())
+                        text = nowPlaying?.title?:"Nothing playing")
                 }
             }
         }
